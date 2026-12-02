@@ -1,46 +1,79 @@
+/* Design tokens. The site is a dark, quiet "launch event" design: near-black grounds tinted by
+   one soft accent per section, clean sans-serif type, hairline frames and soft glows.
+
+   Colour tokens are registered with @property so they can be transitioned: the homepage fades
+   between section themes as you scroll (site.js sets data-theme on <html>). Browsers without
+   @property switch without the fade. */
+@property --color-paper { syntax: "<color>"; inherits: true; initial-value: #05070f; }
+@property --color-paper-deep { syntax: "<color>"; inherits: true; initial-value: #03040a; }
+@property --color-ink { syntax: "<color>"; inherits: true; initial-value: #f5f5f7; }
+@property --color-ink-soft { syntax: "<color>"; inherits: true; initial-value: #d2d2d7; }
+@property --color-muted { syntax: "<color>"; inherits: true; initial-value: #8e8e96; }
+@property --color-line { syntax: "<color>"; inherits: true; initial-value: #1b2030; }
+@property --color-line-strong { syntax: "<color>"; inherits: true; initial-value: #3a4258; }
+@property --color-accent { syntax: "<color>"; inherits: true; initial-value: #6ea8ff; }
+@property --color-accent-2 { syntax: "<color>"; inherits: true; initial-value: #b18cff; }
+@property --color-accent-dark { syntax: "<color>"; inherits: true; initial-value: #a9c8ff; }
+@property --color-panel { syntax: "<color>"; inherits: true; initial-value: #0c1020; }
+@property --color-panel-raised { syntax: "<color>"; inherits: true; initial-value: #121829; }
+@property --color-frame { syntax: "<color>"; inherits: true; initial-value: #1b2030; }
+@property --color-light { syntax: "<color>"; inherits: true; initial-value: #000000; }
+@property --color-green { syntax: "<color>"; inherits: true; initial-value: #a9c8ff; }
+
 :root {
-  /* Night-town palette: blue-gray roads, charcoal dialogue panels, cream text. */
-  --color-paper: #303c49;
-  --color-paper-deep: #283439;
-  --color-ink: #f2eddc;
-  --color-ink-soft: #e0e2d8;
-  --color-muted: #bdc7bb;
-  --color-line: #526164;
-  --color-line-strong: #a7b3a7;
-  --color-accent: #e8be69;
-  --color-accent-dark: #f4d894;
-  --color-accent-soft: #d4c692;
-  --color-light: #1f2a2d;
-  --color-panel: #293334;
-  --color-panel-raised: #313d3d;
-  --color-frame: #c8cbb6;
-  --color-sky: #354854;
-  --color-green: #a2bd7e;
-  --color-green-deep: #5d7a52;
-  --color-stone: #66746f;
-  --color-brick: #b4654c;
-  --color-sky-brick: #7f9fbe;
+  /* Accent hues for small markers (names kept from the earlier design for compatibility). */
+  --lego-red: #ff6b6b;
+  --lego-orange: #ff9f6b;
+  --lego-yellow: #f5c26b;
+  --lego-green: #86efac;
+  --lego-blue: #6ea8ff;
+  --lego-purple: #a78bfa;
+  --lego-cyan: #2dd4bf;
 
-  /* Pixel geometry: one logical pixel is 4 CSS pixels at full size. */
-  --px: 4px;
-  --px-sm: 2px;
-  --shadow-pixel: 4px 4px 0 #1a242a;
-  /* Paving-edge separator: two offset rows of stones, like the curb in the scene. */
-  --pixel-rule: repeating-linear-gradient(90deg, var(--color-line) 0 12px, transparent 12px 16px) 0 0 / 100% 4px no-repeat,
-    repeating-linear-gradient(90deg, transparent 0 4px, var(--color-stone) 4px 6px, transparent 6px 16px) 0 4px / 100% 2px no-repeat;
-  /* Lighter dashed divider for rows inside a section. */
-  --pixel-dash: repeating-linear-gradient(90deg, var(--color-line) 0 8px, transparent 8px 12px);
+  /* Default theme "space", also used on interior pages. --color-accent-2 is the second hue
+     of each section's duotone (glows, rims, title gradients). */
+  --color-paper: #05070f;
+  --color-paper-deep: #03040a;
+  --color-ink: #f5f5f7;
+  --color-ink-soft: #d2d2d7;
+  --color-muted: #8e8e96;
+  --color-line: #1b2030;
+  --color-line-strong: #3a4258;
+  --color-accent: #6ea8ff;
+  --color-accent-2: #b18cff;
+  --color-accent-dark: #a9c8ff;
+  --color-panel: #0c1020;
+  --color-panel-raised: #121829;
+  --color-frame: #1b2030;
+  --color-light: #000000;
+  --color-green: #a9c8ff;
+  --color-stone: #3a4258;
+  --color-sky: #121829;
+  --color-green-deep: var(--lego-green);
+  --color-brick: var(--lego-red);
+  --color-sky-brick: var(--lego-blue);
 
-  /* Type: pixel lettering for names, headings and controls; system fonts for reading. */
-  --font-pixel: "Pixelify Sans", "SFMono-Regular", Consolas, "PingFang SC", "Microsoft YaHei", monospace;
-  --font-display: "Pixelify Sans", "PingFang SC", "Microsoft YaHei", sans-serif;
-  --font-body: "Avenir Next", Avenir, "Helvetica Neue", Helvetica, "Segoe UI", Arial, "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  transition: --color-paper 1100ms cubic-bezier(0.4, 0, 0.2, 1), --color-paper-deep 1100ms cubic-bezier(0.4, 0, 0.2, 1), --color-ink 1100ms cubic-bezier(0.4, 0, 0.2, 1), --color-ink-soft 1100ms cubic-bezier(0.4, 0, 0.2, 1), --color-muted 1100ms cubic-bezier(0.4, 0, 0.2, 1), --color-line 1100ms cubic-bezier(0.4, 0, 0.2, 1), --color-line-strong 1100ms cubic-bezier(0.4, 0, 0.2, 1), --color-accent 1100ms cubic-bezier(0.4, 0, 0.2, 1), --color-accent-2 1100ms cubic-bezier(0.4, 0, 0.2, 1), --color-accent-dark 1100ms cubic-bezier(0.4, 0, 0.2, 1), --color-panel 1100ms cubic-bezier(0.4, 0, 0.2, 1), --color-panel-raised 1100ms cubic-bezier(0.4, 0, 0.2, 1), --color-frame 1100ms cubic-bezier(0.4, 0, 0.2, 1), --color-light 1100ms cubic-bezier(0.4, 0, 0.2, 1), --color-green 1100ms cubic-bezier(0.4, 0, 0.2, 1);
+
+  /* Frame geometry. Names are historical; frames are now hairlines with soft depth. */
+  --px: 1px;
+  --px-sm: 1px;
+  --shadow-pixel: 0 18px 40px -24px rgba(0, 0, 0, 0.8);
+  /* Section separator: a short accent stroke fading into a hairline. */
+  --pixel-rule: linear-gradient(90deg, var(--color-accent), transparent 160px) 0 0 / 100% 2px no-repeat,
+    linear-gradient(var(--color-line), var(--color-line)) 0 0 / 100% 1px no-repeat;
+  --pixel-dash: linear-gradient(var(--color-line), var(--color-line));
+
+  /* Type: one clean sans family. --font-pixel now names the display face. */
+  --font-pixel: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", "Helvetica Neue", Helvetica, Arial, "PingFang SC", "Microsoft YaHei", sans-serif;
+  --font-display: var(--font-pixel);
+  --font-body: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Helvetica Neue", Helvetica, "Segoe UI", Arial, "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
   --font-mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
   --text-body: 1rem;
   --text-reading: 1.0625rem;
   --text-small: 0.875rem;
   --text-label: 0.9375rem;
-  --leading-body: 1.7;
+  --leading-body: 1.65;
 
   --container: 1180px;
   --container-wide: 1380px;
@@ -57,12 +90,150 @@
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --duration-fast: 180ms;
   --duration: 420ms;
-  --header-height: 5.25rem;
+  --header-height: 4rem;
 }
 
-/* Frame shadows resolve on each element, so a component can recolor its frame
-   by setting --color-frame (e.g. the gold primary button). */
+/* Frames resolve per element so a component can recolour them via --color-frame. */
 *, *::before, *::after {
-  --shadow-frame: 0 calc(var(--px) * -1) 0 var(--color-frame), 0 var(--px) 0 var(--color-frame), calc(var(--px) * -1) 0 0 var(--color-frame), var(--px) 0 0 var(--color-frame), calc(var(--px) * 2) calc(var(--px) * 2) 0 var(--color-light);
-  --shadow-frame-sm: 0 calc(var(--px-sm) * -1) 0 var(--color-frame), 0 var(--px-sm) 0 var(--color-frame), calc(var(--px-sm) * -1) 0 0 var(--color-frame), var(--px-sm) 0 0 var(--color-frame), var(--px) var(--px) 0 var(--color-light);
+  --shadow-frame: 0 0 0 1px var(--color-frame), 0 24px 48px -28px rgba(0, 0, 0, 0.9);
+  --shadow-frame-sm: 0 0 0 1px var(--color-frame);
 }
+
+/* Section themes. */
+:root[data-theme="space"] {
+  --color-paper: #05070f;
+  --color-paper-deep: #03040a;
+  --color-ink: #f5f5f7;
+  --color-ink-soft: #d2d2d7;
+  --color-muted: #8e8e96;
+  --color-line: #1b2030;
+  --color-line-strong: #3a4258;
+  --color-accent: #6ea8ff;
+  --color-accent-2: #b18cff;
+  --color-accent-dark: #a9c8ff;
+  --color-panel: #0c1020;
+  --color-panel-raised: #121829;
+  --color-frame: #1b2030;
+  --color-light: #000000;
+  --color-green: #a9c8ff;
+}
+:root[data-theme="violet"] {
+  --color-paper: #08060f;
+  --color-paper-deep: #040309;
+  --color-ink: #f5f5f7;
+  --color-ink-soft: #d2d2d7;
+  --color-muted: #8e8e96;
+  --color-line: #1f1a30;
+  --color-line-strong: #423a5e;
+  --color-accent: #a78bfa;
+  --color-accent-2: #ff7ac6;
+  --color-accent-dark: #cbbcff;
+  --color-panel: #100c1c;
+  --color-panel-raised: #171228;
+  --color-frame: #1f1a30;
+  --color-light: #000000;
+  --color-green: #cbbcff;
+}
+:root[data-theme="teal"] {
+  --color-paper: #030c0d;
+  --color-paper-deep: #020707;
+  --color-ink: #f5f5f7;
+  --color-ink-soft: #d2d2d7;
+  --color-muted: #8e8e96;
+  --color-line: #14262a;
+  --color-line-strong: #2f4c50;
+  --color-accent: #2dd4bf;
+  --color-accent-2: #6ea8ff;
+  --color-accent-dark: #99f0e0;
+  --color-panel: #08171a;
+  --color-panel-raised: #0d2024;
+  --color-frame: #14262a;
+  --color-light: #000000;
+  --color-green: #99f0e0;
+}
+:root[data-theme="gold"] {
+  --color-paper: #0d0a05;
+  --color-paper-deep: #070502;
+  --color-ink: #f5f5f7;
+  --color-ink-soft: #d2d2d7;
+  --color-muted: #8e8e96;
+  --color-line: #2a2214;
+  --color-line-strong: #54452a;
+  --color-accent: #f5c26b;
+  --color-accent-2: #ff8a5b;
+  --color-accent-dark: #fbdca3;
+  --color-panel: #17120a;
+  --color-panel-raised: #201a0f;
+  --color-frame: #2a2214;
+  --color-light: #000000;
+  --color-green: #fbdca3;
+}
+:root[data-theme="rose"] {
+  --color-paper: #0f0509;
+  --color-paper-deep: #080205;
+  --color-ink: #f5f5f7;
+  --color-ink-soft: #d2d2d7;
+  --color-muted: #8e8e96;
+  --color-line: #2d1620;
+  --color-line-strong: #57324a;
+  --color-accent: #f472b6;
+  --color-accent-2: #a78bfa;
+  --color-accent-dark: #f9b4d6;
+  --color-panel: #1a0b12;
+  --color-panel-raised: #24101a;
+  --color-frame: #2d1620;
+  --color-light: #000000;
+  --color-green: #f9b4d6;
+}
+:root[data-theme="green"] {
+  --color-paper: #040c07;
+  --color-paper-deep: #020604;
+  --color-ink: #f5f5f7;
+  --color-ink-soft: #d2d2d7;
+  --color-muted: #8e8e96;
+  --color-line: #152a1c;
+  --color-line-strong: #2f5038;
+  --color-accent: #86efac;
+  --color-accent-2: #2dd4bf;
+  --color-accent-dark: #bdf5cf;
+  --color-panel: #09170e;
+  --color-panel-raised: #0e2014;
+  --color-frame: #152a1c;
+  --color-light: #000000;
+  --color-green: #bdf5cf;
+}
+:root[data-theme="ember"] {
+  --color-paper: #0f0703;
+  --color-paper-deep: #080401;
+  --color-ink: #f5f5f7;
+  --color-ink-soft: #d2d2d7;
+  --color-muted: #8e8e96;
+  --color-line: #2e1b10;
+  --color-line-strong: #5a3822;
+  --color-accent: #ff9f6b;
+  --color-accent-2: #ff5f8f;
+  --color-accent-dark: #ffc8a6;
+  --color-panel: #1a0e06;
+  --color-panel-raised: #24140a;
+  --color-frame: #2e1b10;
+  --color-light: #000000;
+  --color-green: #ffc8a6;
+}
+:root[data-theme="dawn"] {
+  --color-paper: #0e0806;
+  --color-paper-deep: #070403;
+  --color-ink: #f5f5f7;
+  --color-ink-soft: #d2d2d7;
+  --color-muted: #8e8e96;
+  --color-line: #2c1e18;
+  --color-line-strong: #55392c;
+  --color-accent: #ffb86b;
+  --color-accent-2: #ff6a88;
+  --color-accent-dark: #ffd9ad;
+  --color-panel: #1a110c;
+  --color-panel-raised: #241811;
+  --color-frame: #2c1e18;
+  --color-light: #000000;
+  --color-green: #ffd9ad;
+}
+@media (prefers-reduced-motion: reduce) { :root { transition-duration: 300ms; } }

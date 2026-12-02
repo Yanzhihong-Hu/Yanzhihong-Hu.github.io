@@ -4,13 +4,13 @@ permalink: /about/
 title: "About"
 eyebrow: "Profile · 01"
 profile_intro: true
-description: "Yanzhihong Hu is a Mathematics Ph.D. student at Georgia Tech interested in machine learning, LLM reasoning, agentic AI, and multi-agent systems."
+description: "Yanzhihong Hu is a Mathematics Ph.D. student at Georgia Tech interested in LLM agents, LLM serving, and efficient reasoning."
 ---
 <section class="content-grid reveal">
   <div class="content-grid__label"><p>Overview</p></div>
   <div class="content-grid__main prose-large">
     <p>My mathematical background is in topology, geometric group theory, geometry, and algebra. Earlier projects included work on 4-manifolds and Kirby calculus, knot-theoretic questions, integral affine manifolds, and Poisson structures.</p>
-    <p>I am currently exploring how reasoning, tool use, and collaboration among AI agents can help allocate limited computational resources to improve efficiency and reliability.</p>
+    <p>I am currently exploring LLM agents and the systems that serve them: how to make agents faster and cheaper to run, and whether they can genuinely learn from their own experience.</p>
   </div>
 </section>
 
@@ -38,6 +38,6 @@ description: "Yanzhihong Hu is a Mathematics Ph.D. student at Georgia Tech inter
   <div class="content-grid__main prose-large">
     <h2 id="approach-title">Research interests change; standards of care should not.</h2>
     <p>I distinguish on this site between previous projects, present areas of focus, and subjects I am still learning. That distinction matters: curiosity is not the same as a finished result.</p>
-    <p>My earlier mathematical work remains part of this record. I am currently exploring machine learning, LLM reasoning, agentic AI, and multi-agent systems.</p>
+    <p>My earlier mathematical work remains part of this record. I am currently exploring LLM agents, LLM serving, and efficient reasoning.</p>
   </div>
 </section>

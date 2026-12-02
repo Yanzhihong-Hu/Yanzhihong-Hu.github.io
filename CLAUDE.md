@@ -35,7 +35,7 @@ Use the existing dependency versions. Install missing dependencies only when nec
 ## Content that must remain accurate
 
 - `_data/profile.yml` is the source of truth for the biography, education, current interests, historical projects, and contact details.
-- Keep the owner's exact English biography and the four current interests: Machine Learning, LLM Reasoning, Agentic AI, Multi-Agent Systems.
+- Keep the owner's English biography and the four current interests in `_data/profile.yml` (revised 2026-12-02 at the owner's request: LLM Agents, LLM Serving, Learning from Experience, Efficient Reasoning). Keep them generic: never describe unpublished projects, lab techniques or results.
 - Use exploratory wording such as "interested in" and "currently exploring." Do not invent results, publications, projects, affiliations, dates, awards, or personal details.
 - Do not mention an advisor or advising relationship on the homepage. Do not add Generative Models or Physical AI as primary interests. Preserve historical mathematical work and teaching records.
 - Preserve existing navigation destinations, external profiles, email, document links, SEO, heading hierarchy, image alternatives, and keyboard functionality. Do not activate inherited unpublished sample content.
@@ -43,7 +43,7 @@ Use the existing dependency versions. Install missing dependencies only when nec
 
 ## Design and implementation rules
 
-- Continue the owner's screenshot-led 2D RPG pixel style: Atlanta and Georgia Tech, outlined trees, gray paving, muted greens/blues/cream, and dark panels with stepped pale borders.
+- Design direction (owner, 2026-12-02): a minimal, Silicon Valley product-launch style; the earlier LEGO/pixel style is retired. Near-black grounds with one soft accent per section (`_sass/_tokens.scss`), colours fading between sections, clean sans-serif type, pill buttons and hairlines. Homepage: full-screen slides with one short title and one line each, a luminous semicircle on every slide, and a WebGL particle cloud (`assets/js/stage.js`) that dissolves and re-forms into a shape per slide (math and ML motifs). The owner's photo appears only as a small round avatar in the header (owner, 2026-12-02: a large photo was too abrupt) and parts around text so nothing is covered. A draggable scrubber lists the slides; the top menu jumps to slides on the homepage.
 - Keep the overall design calm and spacious. Make the pixel art and interface feel coherent; avoid a generic dashboard or a grid of identical cards.
 - Use pixel typography for names, headings, navigation, and short controls. Use clear system fonts for paragraphs, at least 16px by default, with comfortable line height and Chinese fallbacks.
 - Use `_sass/_tokens.scss` for shared colors, typography, spacing, and shadows. Avoid accumulating conflicting overrides; edit the appropriate existing rule.

@@ -53,6 +53,20 @@
     revealItems.forEach(function (item) { observer.observe(item); });
   }
 
+  /* Section themes: the section crossing the middle of the screen sets the page colours.
+     Colours are registered custom properties, so CSS fades between them (_sass/_tokens.scss). */
+  var themedSections = document.querySelectorAll('[data-theme]');
+  if (themedSections.length && 'IntersectionObserver' in window) {
+    var themeObserver = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) {
+          document.documentElement.setAttribute('data-theme', entry.target.getAttribute('data-theme'));
+        }
+      });
+    }, { rootMargin: '-50% 0px -50% 0px', threshold: 0 });
+    themedSections.forEach(function (section) { themeObserver.observe(section); });
+  }
+
   var galleryDialog = document.querySelector('[data-gallery-dialog]');
   var galleryOpeners = document.querySelectorAll('[data-gallery-open]');
   var galleryClose = galleryDialog && galleryDialog.querySelector('[data-gallery-close]');

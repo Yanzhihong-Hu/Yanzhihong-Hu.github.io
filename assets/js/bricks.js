@@ -7,14 +7,17 @@
   function reducedMotion() { return reducedMotionQuery.matches; }
 
   /* ---------- Shared pixel sprite helpers ---------- */
-  var OUTLINE = '#1a242a';
+  var OUTLINE = '#231f1b';
   var PALETTE = {
-    gold: '#e8be69',
-    sage: '#a2bd7e',
-    brick: '#b4654c',
-    sky: '#7f9fbe',
-    cream: '#f2eddc',
-    stone: '#8a958c'
+    /* Same brights as the homepage arch (_sass/_tokens.scss). Keys stay stable for saved build plates. */
+    gold: '#f7c93e',
+    sage: '#3fa45b',
+    brick: '#e4473c',
+    sky: '#2f7dd6',
+    cream: '#fffaf0',
+    orange: '#f2902f',
+    purple: '#7f5bc4',
+    stone: '#b9b0a0'
   };
 
   function hexToRgb(hex) {
@@ -23,7 +26,7 @@
   }
   /* amount > 0 mixes toward white, < 0 toward the outline colour. */
   function shade(rgb, amount) {
-    var target = amount > 0 ? [255, 250, 236] : [26, 36, 42];
+    var target = amount > 0 ? [255, 250, 236] : [35, 31, 27];
     var t = Math.abs(amount);
     return [0, 1, 2].map(function (i) { return Math.round(rgb[i] + (target[i] - rgb[i]) * t); });
   }
@@ -163,8 +166,8 @@
     var SCALE = 3; // CSS pixels per sprite pixel
     var GRAVITY = 2300;
     var RESTITUTION = 0.32;
-    var interestColors = ['gold', 'sage', 'brick', 'sky'];
-    var smallColors = ['gold', 'sage', 'brick', 'sky', 'cream', 'stone', 'sage', 'gold'];
+    var interestColors = ['brick', 'gold', 'sage', 'sky'];
+    var smallColors = ['gold', 'sage', 'brick', 'sky', 'orange', 'purple', 'cream', 'gold'];
     var MAX_BALLS = 72;
 
     var width = 0;
@@ -344,7 +347,7 @@
       for (var i = 0; i < balls.length; i += 1) {
         var b = balls[i];
         var isSelected = b.interest !== undefined && b.interest === selected;
-        var sprite = brickSprite(b.spriteRadius, b.color, isSelected ? '#f4d894' : null, b.flat);
+        var sprite = brickSprite(b.spriteRadius, b.color, isSelected ? '#231f1b' : null, b.flat);
         var sx = Math.round(b.x / SCALE);
         var sy = Math.round(b.y / SCALE);
         ctx.drawImage(sprite.canvas, sx - sprite.center, sy - sprite.center);
@@ -607,7 +610,7 @@
       c.height = CELL;
       var g = c.getContext('2d');
       var image = g.createImageData(CELL, CELL);
-      var plate = hexToRgb('#3c4a46');
+      var plate = hexToRgb('#e4dccb');
       var plateLight = shade(plate, 0.14);
       var plateDark = shade(plate, -0.35);
       var tile = kind === 'plate' ? null : hexToRgb(colors[kind]);
@@ -664,7 +667,7 @@
         }
       }
       if (focused) {
-        ctx.strokeStyle = '#f4d894';
+        ctx.strokeStyle = '#2f7dd6';
         ctx.lineWidth = 1;
         ctx.strokeRect(cursor.col * CELL + 0.5, cursor.row * CELL + 0.5, CELL - 1, CELL - 1);
       }

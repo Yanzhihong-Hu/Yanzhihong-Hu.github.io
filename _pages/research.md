@@ -3,8 +3,8 @@ layout: page
 permalink: /research/
 title: "Research Interests"
 eyebrow: "Questions · 02"
-intro: "My research interests lie broadly in machine learning, with a current focus on LLM reasoning, agentic AI, and multi-agent systems. I am currently exploring how reasoning, tool use, and collaboration among AI agents can help allocate limited computational resources to improve efficiency and reliability."
-description: "Yanzhihong Hu’s research interests: machine learning, LLM reasoning, agentic AI, and multi-agent systems."
+intro: "My research interests lie broadly in machine learning, with a current focus on LLM agents and the systems that serve them. One question runs through all of it: how to get more out of a model per unit of compute, time, tokens, and data."
+description: "Yanzhihong Hu’s research interests: LLM agents, LLM serving, and efficient reasoning."
 ---
 <section class="research-status reveal" aria-labelledby="current-direction-title">
   <div class="section-heading-row">

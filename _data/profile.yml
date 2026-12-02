@@ -1,4 +1,4 @@
-biography: "I am a Ph.D. student in Mathematics at the Georgia Institute of Technology. My research interests lie broadly in machine learning, with a current focus on LLM reasoning, agentic AI, and multi-agent systems. I am particularly interested in how AI agents can reason, use tools, and collaborate efficiently and reliably under limited computational resources. I received my B.S. in Mathematics from the University of Illinois Urbana-Champaign."
+biography: "I am a Ph.D. student in Mathematics at the Georgia Institute of Technology. My research interests lie broadly in machine learning, with a current focus on LLM agents and the systems that serve them. I am particularly interested in making agents faster and cheaper to run without losing quality, and in whether agents can genuinely learn from their own experience. I received my B.S. in Mathematics from the University of Illinois Urbana-Champaign."
 
 education:
   - degree: "Ph.D. in Mathematics"
@@ -10,20 +10,28 @@ education:
     location: "Urbana, Illinois"
     period: "2023–2025"
 
+# Homepage "launch" copy: one short line each. Full wording stays in biography and descriptions.
+headline: "Math Ph.D. student at Georgia Tech, exploring LLM agents and the systems that serve them."
+
 research:
+  summary: "One question runs through everything I explore: how to get more out of a model per unit of compute, time, tokens, and data."
   current:
-    - title: "Machine Learning"
-      note: "Research interest"
-      description: "My research interests lie broadly in machine learning, with a current focus on reasoning and AI agents."
-    - title: "LLM Reasoning"
+    - title: "LLM Agents"
+      tagline: "Agents that plan, use tools, and act over long tasks."
       note: "Currently exploring"
-      description: "I am interested in how large language models reason and how computational resources can be allocated to support efficient, reliable reasoning."
-    - title: "Agentic AI"
+      description: "LLM-based agents that plan, call tools, and work through long multi-step tasks, and how to measure them honestly against strong baselines."
+    - title: "LLM Serving"
+      tagline: "Speculative decoding, diffusion LMs, real concurrency."
       note: "Currently exploring"
-      description: "I am interested in LLM-based agents that reason and use tools efficiently and reliably under limited computational resources."
-    - title: "Multi-Agent Systems"
+      description: "Inference and serving infrastructure for language models: speculative decoding, diffusion language models, and latency and throughput under realistic concurrency."
+    - title: "Learning from Experience"
+      tagline: "Can an agent genuinely learn from its own interaction?"
       note: "Currently exploring"
-      description: "I am currently exploring how collaboration among AI agents can improve efficiency, reliability, and the allocation of computational resources."
+      description: "Agent memory, test-time training, and continual learning: whether an agent can genuinely improve from long-term interaction rather than only retrieving past text."
+    - title: "Efficient Reasoning"
+      tagline: "Fewer tokens and less compute per correct answer."
+      note: "Interested in"
+      description: "Chain-of-thought, test-time compute, and adaptive computation: reaching the same accuracy with fewer tokens and less compute."
 
 previous_mathematics:
   - title: "4-Manifolds and Kirby Calculus"

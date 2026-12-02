@@ -2,7 +2,7 @@
 <header class="site-header" data-site-header>
   <div class="site-header__inner container-wide">
     <a class="site-brand" href="{{ base_path }}/" aria-label="Yanzhihong Hu — Home">
-      <span class="site-brand__mark" aria-hidden="true">YH</span>
+      <img class="site-brand__avatar" src="{{ base_path }}/images/profile-avatar-96.webp" alt="" width="32" height="32">
       <span class="site-brand__name">Yanzhihong Hu</span>
     </a>
 
@@ -17,7 +17,11 @@
           {% assign active = false %}
           {% if page.url contains link.url %}{% assign active = true %}{% endif %}
           <li>
-            <a href="{{ base_path }}{{ link.url }}"{% if active %} class="is-active" aria-current="page"{% endif %}>{{ link.title }}</a>
+            {% if page.url == '/' and link.section %}
+              <a href="#{{ link.section }}" data-nav-section="{{ link.section }}">{{ link.title }}</a>
+            {% else %}
+              <a href="{{ base_path }}{{ link.url }}"{% if active %} class="is-active" aria-current="page"{% endif %}>{{ link.title }}</a>
+            {% endif %}
           </li>
         {% endfor %}
       </ul>

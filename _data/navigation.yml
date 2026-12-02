@@ -1,13 +1,22 @@
+# `section` is the homepage section a link scrolls to when you are on the homepage.
+# On every other page the link opens `url` as before.
 main:
-  - title: "Teaching"
-    url: /teaching/
+  - title: "Research"
+    url: /research/
+    section: research
   - title: "Previous Work"
     url: /previous-work/
+    section: previous-work
+  - title: "Teaching"
+    url: /teaching/
+    section: teaching
   - title: "Life"
     url: /life/
+    section: life
   - title: "CV"
     url: /cv/
   - title: "Contact"
     url: /contact/
+    section: contact
   - title: "Publications"
     url: /publications/
