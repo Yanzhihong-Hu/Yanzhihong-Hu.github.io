@@ -1,6 +1,18 @@
 (function () {
   'use strict';
 
+  /* Embedded (e.g. full-screen on the Georgia Tech Sites page): pages on this site stay in the
+     frame, but links to other sites open in the whole window, since many refuse to be framed. */
+  if (window.top !== window.self) {
+    document.documentElement.classList.add('is-embedded');
+    document.addEventListener('click', function (event) {
+      var link = event.target.closest && event.target.closest('a[href]');
+      if (!link) return;
+      var url = new URL(link.href, window.location.href);
+      if (/^https?:$/.test(url.protocol) && url.origin !== window.location.origin) link.target = '_top';
+    }, true);
+  }
+
   var toggle = document.querySelector('.nav-toggle');
   var navigation = document.querySelector('.site-nav');
 

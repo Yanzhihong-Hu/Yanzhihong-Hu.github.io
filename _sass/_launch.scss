@@ -188,7 +188,7 @@ body:has(.launch) .site-footer { position: relative; z-index: 2; }
 }
 
 /* Teaching: three courses. */
-.course-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(1rem, 2.5vw, 2rem); margin: 0; padding: 0; list-style: none; text-align: left; }
+.course-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(1rem, 2.5vw, 2rem); margin: 0; padding: 0; list-style: none; text-align: left; }
 .course-row a { display: block; padding-top: 0.85rem; border-top: 1px solid color-mix(in srgb, var(--color-accent) 70%, transparent); color: var(--color-ink); font-size: 1rem; line-height: 1.4; text-decoration: none; }
 .course-row a span { display: block; margin-bottom: 0.35rem; color: var(--color-accent-dark); font: 600 0.875rem/1.3 var(--font-body); }
 .course-row a:hover { color: var(--color-accent-dark); text-decoration: underline; text-underline-offset: 5px; }
