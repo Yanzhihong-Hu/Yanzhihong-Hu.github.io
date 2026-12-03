@@ -4,10 +4,10 @@
    covers what you are reading, and close again once the text has scrolled away.
 
    Shapes, in slide order (each .slide names one in data-shape):
-     galaxy (spiral, read like an embedding map) · attention (BertViz-style arches between
+     layers (a stack of identical rounded-rectangle layers with a wave of activation) · attention (BertViz-style arches between
      tokens) · loop (latent trajectories of a looped transformer) · knot (trefoil) · mobius
-     · clusters (Gaussian clusters and axes) · spectrum (a ring of audio bars) · dome (the half
-     circle itself).
+     · clusters (Gaussian clusters and axes) · hopf (the Hopf fibration) · pants (a
+     pair-of-pants cobordism).
 
    Also drives the draggable section scrubber. Progressive enhancement throughout: without
    JavaScript or WebGL the slides read normally over the CSS semicircle. */
@@ -71,32 +71,77 @@
   var INTEREST = ['#ff6b6b', '#f5c26b', '#86efac', '#2dd4bf']; // same as the four research dots
 
   var SHAPES = {
-    galaxy: {
-      /* A two-armed spiral galaxy, read like an embedding map: a warm core, blue-violet arms,
-         pink knots of star formation and a faint disc between the arms. */
-      tilt: 0.74, spin: 0.09, size: 0.92, pulse: 0.4,
+    layers: {
+      /* A deep network as a stack of identical rounded-rectangle layers, each a grid of neurons.
+         Activations are sparse; a wave of activation sweeps from the first layer to the last
+         (a forward pass), and signals run along a few links between neighbouring layers.
+         Held in a three-quarter view (face) so the stack never turns edge-on. Illustrative. */
+      tilt: 0.28, spin: 0, face: 0.75, sway: 0.1, dist: 7, size: 0.86, pulse: 1.25,
       build: function () {
-        var pitch = 3.3; // arm winding: angle grows with log(radius)
+        var L = 7, cols = 8, rows = 8;
+        var hw = 0.44, hh = 0.4, rad = 0.1; // half-width (z), half-height (y), corner radius
+        function layerX(l) { return -1.25 + 2.5 * l / (L - 1); }
+        function wave(l) { return l / (L - 1) * 0.33; } // phase of the activation wave at layer l
+        function heat(u) { return ramp(['#22306e', '#3d5fd6', '#7fa8ff', '#d6c8ff', '#ffffff'], u); }
+        /* One fixed, sparse activation per neuron. */
+        var act = [];
+        for (var l = 0; l < L; l += 1) {
+          act.push([]);
+          for (var n = 0; n < cols * rows; n += 1) act[l].push(Math.pow(rand(), 3.2));
+        }
+        function neuronPos(l, n) {
+          var c = n % cols, r = Math.floor(n / cols);
+          return [layerX(l), (r / (rows - 1) * 2 - 1) * (hh - 0.09), (c / (cols - 1) * 2 - 1) * (hw - 0.09)];
+        }
+        function rimPoint() { // uniform along a rounded rectangle in the y-z plane
+          var straightY = 2 * (hh - rad), straightZ = 2 * (hw - rad), arc = Math.PI * rad / 2;
+          var total = 2 * straightY + 2 * straightZ + 4 * arc;
+          var d = rand() * total;
+          var segs = [straightZ, arc, straightY, arc, straightZ, arc, straightY, arc];
+          var k = 0;
+          while (d > segs[k]) { d -= segs[k]; k += 1; }
+          var y, z, cy2, cz2, t;
+          if (k === 0) { y = hh; z = -hw + rad + d; }
+          else if (k === 2) { z = hw; y = hh - rad - d; }
+          else if (k === 4) { y = -hh; z = hw - rad - d; }
+          else if (k === 6) { z = -hw; y = -hh + rad + d; }
+          else {
+            var corner = (k - 1) / 2; // 0: top-right, 1: bottom-right, 2: bottom-left, 3: top-left
+            cz2 = corner < 2 ? hw - rad : -hw + rad;
+            cy2 = corner === 0 || corner === 3 ? hh - rad : -hh + rad;
+            t = d / rad + [0, -Math.PI / 2, Math.PI, Math.PI / 2][corner];
+            z = cz2 + Math.cos(t) * rad;
+            y = cy2 + Math.sin(t) * rad;
+          }
+          return [y, z];
+        }
         return build([
-          [0.16, function () {
-            var r = Math.abs(gauss()) * 0.09;
-            var t = rand() * TAU;
-            return [Math.cos(t) * r, gauss() * 0.035, Math.sin(t) * r, ramp(['#fffaf0', '#ffe2ad', '#ffc27a'], r / 0.22)];
+          [0.46, function () { // neurons, coloured by activation
+            var l = Math.floor(rand() * L), n = Math.floor(rand() * cols * rows);
+            var p = neuronPos(l, n);
+            var a = act[l][n];
+            var spread = 0.008 + 0.012 * a;
+            return [p[0] + gauss() * 0.004, p[1] + gauss() * spread, p[2] + gauss() * spread, dim(heat(a), 0.45 + 0.55 * a), wave(l) + rand() * 0.02];
           }],
-          [0.64, function () {
-            var arm = rand() < 0.5 ? 0 : 1;
-            var u = Math.pow(rand(), 0.85);
-            var r = 0.12 + 0.95 * u;
-            var t = arm * Math.PI + pitch * Math.log(r / 0.12) + gauss() * (0.2 - 0.06 * u);
-            var rr = r + gauss() * (0.025 + 0.05 * u);
-            var c = ramp(['#ffe7bf', '#a9c8ff', '#6ea8ff', '#a78bfa', '#7c6cf0'], u);
-            if (rand() < 0.07) c = ramp(['#ff9ad5', '#ffd1ec'], rand());
-            return [Math.cos(t) * rr, gauss() * 0.02 * (1 - u), Math.sin(t) * rr, c];
+          [0.2, function () { // the identical rounded-rectangle frame of every layer
+            var l = Math.floor(rand() * L);
+            var q = rimPoint();
+            return [layerX(l), q[0], q[1], dim(hex('#b4cfff'), 0.85), wave(l)];
           }],
-          [0.2, function () {
-            var r = Math.min(1.1, 0.08 - Math.log(rand() + 1e-6) * 0.28);
-            var t = rand() * TAU;
-            return [Math.cos(t) * r, gauss() * 0.03, Math.sin(t) * r, dim(ramp(['#cfe0ff', '#8f9cff'], r), 0.38)];
+          [0.14, function () { // a faint web of connections between neighbouring layers
+            var l = Math.floor(rand() * (L - 1));
+            var p = neuronPos(l, Math.floor(rand() * cols * rows)), q = neuronPos(l + 1, Math.floor(rand() * cols * rows));
+            var t = rand();
+            return [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t, p[2] + (q[2] - p[2]) * t, dim(hex('#5b7bd6'), 0.22), wave(l) + t * (wave(1) - wave(0))];
+          }],
+          [0.2, function () { // bright signals between strongly active neurons in neighbouring layers
+            var l = Math.floor(rand() * (L - 1));
+            var n1 = Math.floor(rand() * cols * rows), n2 = Math.floor(rand() * cols * rows);
+            for (var tries = 0; tries < 6 && act[l][n1] < 0.35; tries += 1) n1 = Math.floor(rand() * cols * rows);
+            for (var tries2 = 0; tries2 < 6 && act[l + 1][n2] < 0.35; tries2 += 1) n2 = Math.floor(rand() * cols * rows);
+            var p = neuronPos(l, n1), q = neuronPos(l + 1, n2);
+            var t = rand();
+            return [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t, p[2] + (q[2] - p[2]) * t, dim(heat(0.8), 0.55), wave(l) + t * (wave(1) - wave(0))];
           }]
         ]);
       }
@@ -257,45 +302,93 @@
       }
     },
 
-    spectrum: {
-      tilt: 0.36, spin: 0.32, size: 1, pulse: 0.9,
+    hopf: {
+      /* The Hopf fibration: S^3 filled by circles, any two of them linked once. Fibres over three
+         latitude rings of S^2 form three nested tori of interlocking circles, shown here after
+         stereographic projection into R^3. Colour follows the base point's longitude. */
+      tilt: 0.8, spin: 0.16, size: 1, pulse: 0.8,
       build: function () {
-        var bars = 120;
-        var heights = [];
-        for (var b = 0; b < bars; b += 1) {
-          var t = b / bars * TAU;
-          heights.push(0.08 + 0.5 * Math.pow(Math.abs(Math.sin(2.5 * t) * Math.cos(1.5 * t + 0.7)), 0.8) + 0.05 * rand());
+        var rings = [{ c: -0.15, n: 12 }, { c: -0.72, n: 9 }];
+        var fibres = [];
+        rings.forEach(function (ring, r) {
+          var k = Math.sqrt(1 - ring.c * ring.c);
+          for (var j = 0; j < ring.n; j += 1) {
+            var lon = j / ring.n * TAU + r * 0.35;
+            fibres.push({ a: k * Math.cos(lon), b: k * Math.sin(lon), c: ring.c, hue: j / ring.n, ring: r });
+          }
+        });
+        function point(f, t) {
+          var w = 1 / Math.sqrt(2 * (1 + f.c));
+          var x0 = (1 + f.c) * Math.cos(t) * w;
+          var x1 = (f.a * Math.sin(t) - f.b * Math.cos(t)) * w;
+          var x2 = (f.a * Math.cos(t) + f.b * Math.sin(t)) * w;
+          var x3 = (1 + f.c) * Math.sin(t) * w;
+          var d = 1 - x3; // stereographic projection from (0, 0, 0, 1)
+          return [x1 / d, x0 / d, x2 / d];
         }
-        return build([
-          [0.78, function () {
-            var b = Math.floor(rand() * bars);
-            var t = b / bars * TAU;
-            var y = rand() * heights[b];
-            return [Math.cos(t) * 0.62, y - 0.2, Math.sin(t) * 0.62, ramp(['#ff5f8f', '#ff9f6b', '#ffe1c7'], y / 0.58), b / bars * 3];
-          }],
-          [0.16, function () {
-            var b = Math.floor(rand() * bars);
-            var t = b / bars * TAU;
-            var y = rand() * heights[b] * 0.4;
-            return [Math.cos(t) * 0.62, -0.2 - y, Math.sin(t) * 0.62, dim(hex('#ff9f6b'), 0.22)];
-          }],
-          [0.06, function () { var t = rand() * TAU; return [Math.cos(t) * 0.5, -0.2, Math.sin(t) * 0.5, dim(hex('#ffb86b'), 0.5)]; }]
-        ]);
+        /* Scale so the outermost torus fills the stage. */
+        var extent = 0;
+        fibres.forEach(function (f) {
+          for (var q = 0; q < 64; q += 1) {
+            var p = point(f, q / 64 * TAU);
+            extent = Math.max(extent, Math.hypot(p[0], p[1], p[2]));
+          }
+        });
+        var scaleTo = 1.05 / extent;
+        var palettes = [['#ff9f6b', '#ff5f8f', '#ffd1a6', '#ff9f6b'], ['#ffe1c7', '#ffb86b', '#ff7a9a', '#ffe1c7']];
+        return build([[1, function () {
+          var f = fibres[Math.floor(rand() * fibres.length)];
+          var t = rand() * TAU;
+          var p = point(f, t);
+          return [p[0] * scaleTo + gauss() * 0.003, p[1] * scaleTo + gauss() * 0.003, p[2] * scaleTo + gauss() * 0.003, ramp(palettes[f.ring], f.hue), t / TAU];
+        }]]);
       }
     },
 
-    dome: {
-      tilt: 0.12, spin: 0.18, size: 1,
+    pants: {
+      /* A cobordism: the "pair of pants" joining two circles to one circle through a single
+         saddle. Pulses sweep across it like the level sets of a Morse function: two circles
+         before the saddle, one after it. Built upright, then laid on its side. */
+      /* Laid on its side like the textbook figure: two circles on the left, one on the right.
+         It holds a three-quarter view (face) instead of spinning, so it never turns end-on. */
+      tilt: 0.18, spin: 0, face: 0.62, size: 1, pulse: 1,
       build: function () {
+        var lo = -0.7, hi = 0.62;
+        function sep(y) { // leg separation shrinks with height
+          var u = Math.max(0, Math.min(1, (y - lo) / (hi - lo)));
+          var v = Math.max(0, Math.min(1, (u - 0.3) / 0.45)); // legs stay apart, then meet at the saddle
+          return 0.44 * (1 - v * v * (3 - 2 * v));
+        }
+        function width(y) { var u = (y - lo) / (hi - lo); return 0.045 + 0.03 * u; }
+        function field(x, y, z) {
+          var d = sep(y), k = width(y);
+          return Math.exp(-((x - d) * (x - d) + z * z) / k) + Math.exp(-((x + d) * (x + d) + z * z) / k);
+        }
+        var level = 0.25;
+        function surfacePoint() {
+          for (var tries = 0; tries < 4000; tries += 1) {
+            var y = lo + rand() * (hi - lo);
+            var x = (rand() * 2 - 1) * 1.05, z = (rand() * 2 - 1) * 0.6;
+            if (Math.abs(field(x, y, z) - level) < 0.02) return [x, y, z];
+          }
+          return [0, 0, 0];
+        }
+        function rim(y, centre, radius) {
+          var t = rand() * TAU;
+          return [centre + Math.cos(t) * radius, y, Math.sin(t) * radius, t / TAU];
+        }
+        var rLo = Math.sqrt(width(lo) * Math.log(1 / level)); // each bottom circle
+        var rHi = Math.sqrt(width(hi) * Math.log(2 / level)); // the top circle
         return build([
-          [0.84, function (i, n) {
-            var p = sphere(i, n * 2, 0.95); // first half of the points: the upper hemisphere
-            return [p[0], p[1] - 0.3, p[2], ramp(['#ff6a3d', '#ffb86b', '#fff1de'], p[1] / 0.95)];
+          [0.78, function () {
+            var p = surfacePoint();
+            var u = (p[1] - lo) / (hi - lo);
+            return [p[1] * 1.12, p[0], p[2], ramp(['#ffb86b', '#ff7a5c', '#ff6a88', '#ffe6f0'], u), u];
           }],
-          [0.16, function () {
-            var r = Math.sqrt(0.95 * 0.95 + rand() * (1.25 * 1.25 - 0.95 * 0.95));
-            var t = rand() * TAU;
-            return [Math.cos(t) * r, -0.3, Math.sin(t) * r, dim(hex('#ff9f6b'), 0.1 + 0.35 * (1.25 - r) / 0.3)];
+          [0.22, function () { // the boundary circles: two in, one out
+            var which = Math.floor(rand() * 3);
+            var q = which === 2 ? rim(hi, 0, rHi) : rim(lo, which ? -sep(lo) : sep(lo), rLo);
+            return [q[1] * 1.12, q[0], q[2], hex('#fff4e6'), q[3]];
           }]
         ]);
       }
@@ -304,7 +397,7 @@
 
   var cache = {};
   function shape(name) {
-    if (!cache[name]) cache[name] = (SHAPES[name] || SHAPES.galaxy).build();
+    if (!cache[name]) cache[name] = (SHAPES[name] || SHAPES.layers).build();
     return cache[name];
   }
   var names = slides.map(function (s) { return s.getAttribute('data-shape'); });
@@ -372,7 +465,7 @@
     'precision highp float;',
     'attribute vec3 aA; attribute vec3 aB; attribute vec3 aCA; attribute vec3 aCB; attribute vec4 aRnd; attribute float aPA; attribute float aPB;',
     'uniform float uT; uniform float uTime; uniform float uScale; uniform float uSize; uniform float uDpr;',
-    'uniform float uRectN; uniform float uShimmer; uniform float uIntro; uniform float uPulse;',
+    'uniform float uRectN; uniform float uShimmer; uniform float uIntro; uniform float uPulse; uniform mediump float uGlow; uniform float uDist;',
     'uniform mat3 uRot; uniform vec2 uCenter; uniform vec2 uRes; uniform vec4 uRects[6];',
     'varying vec3 vColor; varying float vAlpha;',
     'void main() {',
@@ -385,7 +478,7 @@
     '  float sw = sin(3.14159265 * t) * (1.1 + aRnd.w * 1.2) + uIntro * 2.5 * (0.5 + aRnd.w);',
     '  p.xz = mat2(cos(sw), sin(sw), -sin(sw), cos(sw)) * p.xz;',
     '  vec3 r = uRot * p;',
-    '  float persp = 3.2 / (3.2 - r.z);',
+    '  float persp = uDist / (uDist - r.z);', /* camera distance: larger = flatter perspective */
     '  vec2 s = uCenter + vec2(r.x, -r.y) * uScale * persp;',
     '  float fade = 1.0;',
     /* Part around text: particles inside a padded text box slide out past its nearer edge. */
@@ -405,22 +498,24 @@
     '  }',
     '  vec2 clip = s / uRes * 2.0 - 1.0;',
     '  gl_Position = vec4(clip.x, -clip.y, 0.0, 1.0);',
-    '  gl_PointSize = uSize * persp * uDpr * (0.7 + 0.6 * fract(aRnd.w * 7.13));',
+    '  gl_PointSize = uSize * persp * uDpr * (0.7 + 0.6 * fract(aRnd.w * 7.13)) * (1.0 + uGlow * 5.0);',
+    /* Glow pass: only about a third of the points, drawn large and faint, for a soft-focus bloom. */
+    '  if (uGlow > 0.5 && fract(aRnd.w * 13.7) > 0.32) gl_PointSize = 0.0;',
     /* Light pulses travel along each shape in the direction of increasing phase. */
     '  float ph = mix(aPA, aPB, t);',
     '  float wave = max(sin(uTime * 2.2 - ph * 18.0), 0.0);',
     '  float pulse = 1.0 + uPulse * (1.6 * wave * wave * wave * wave * wave * wave - 0.22);',
     '  vColor = mix(aCA, aCB, t) * pulse;',
-    '  vAlpha = fade * (0.45 + 0.75 * clamp((r.z + 1.0) * 0.5, 0.0, 1.0)) * (1.0 - uIntro * 0.6);',
+    '  vAlpha = fade * (0.45 + 0.75 * clamp((r.z + 1.0) * 0.5, 0.0, 1.0)) * (1.0 - uIntro * 0.6) * (1.0 - uGlow * 0.9);',
     '}'
   ].join('\n');
   var FRAG = [
     'precision mediump float;',
-    'varying vec3 vColor; varying float vAlpha;',
+    'varying vec3 vColor; varying float vAlpha; uniform mediump float uGlow;',
     'void main() {',
     '  float d = length(gl_PointCoord - 0.5) * 2.0;',
     '  if (d > 1.0) discard;',
-    '  float a = (1.0 - d) * (1.0 - d) * 0.7 + smoothstep(0.5, 0.0, d) * 0.85;',
+    '  float a = uGlow > 0.5 ? exp(-d * d * 3.5) : (1.0 - d) * (1.0 - d) * 0.7 + smoothstep(0.5, 0.0, d) * 0.85;',
     '  gl_FragColor = vec4(vColor * a * vAlpha, a * vAlpha);',
     '}'
   ].join('\n');
@@ -456,7 +551,7 @@
       loc[name] = gl.getAttribLocation(prog, name);
       buf[name] = gl.createBuffer();
     });
-    ['uT', 'uTime', 'uScale', 'uSize', 'uDpr', 'uRectN', 'uShimmer', 'uIntro', 'uPulse', 'uRot', 'uCenter', 'uRes', 'uRects'].forEach(function (name) {
+    ['uT', 'uTime', 'uScale', 'uSize', 'uDpr', 'uRectN', 'uShimmer', 'uIntro', 'uPulse', 'uGlow', 'uDist', 'uRot', 'uCenter', 'uRes', 'uRects'].forEach(function (name) {
       loc[name] = gl.getUniformLocation(prog, name);
     });
     var rnd = new Float32Array(N * 4);
@@ -496,7 +591,7 @@
     /* Hold each shape for the first part of its slide, then dissolve into the next. */
     var T = next === k ? 0 : Math.max(0, Math.min(1, (p - k - 0.28) / 0.6));
     usePair(k, next);
-    var a = SHAPES[names[k]] || SHAPES.galaxy, b = SHAPES[names[next]] || SHAPES.galaxy;
+    var a = SHAPES[names[k]] || SHAPES.layers, b = SHAPES[names[next]] || SHAPES.layers;
     var g = smooth(T);
     var still = reduced.matches;
     angle += (still ? 0 : a.spin + (b.spin - a.spin) * g) * dt;
@@ -508,7 +603,14 @@
     var dolly = 1 + 0.06 * smooth((p - k) / 0.28) * (1 - g); // eases back out during the dissolve
 
     /* Rotation: spin about y, then tip the camera down by `tilt`. Column-major mat3. */
-    var ca = Math.cos(angle + yaw), sa = Math.sin(angle + yaw), ct = Math.cos(tilt), st = Math.sin(tilt);
+    /* Shapes with a `face` hold that view (with a slow sway) instead of spinning; blend between. */
+    var faceA = a.face === undefined ? 0 : 1, faceB = b.face === undefined ? 0 : 1;
+    var faceW = faceA + (faceB - faceA) * g;
+    var faceAngle = (a.face !== undefined ? a.face : (b.face || 0)) + ((b.face !== undefined ? b.face : (a.face || 0)) - (a.face !== undefined ? a.face : (b.face || 0))) * g;
+    var swayAmp = (a.sway === undefined ? 0.28 : a.sway) + ((b.sway === undefined ? 0.28 : b.sway) - (a.sway === undefined ? 0.28 : a.sway)) * g;
+    var sway = still ? 0 : swayAmp * Math.sin((now - start) / 1000 * 0.35);
+    var view = angle * (1 - faceW) + (faceAngle + sway) * faceW;
+    var ca = Math.cos(view + yaw), sa = Math.sin(view + yaw), ct = Math.cos(tilt), st = Math.sin(tilt);
     [[1, 0, 0], [0, 1, 0], [0, 0, 1]].forEach(function (v, col) {
       var x1 = v[0] * ca - v[2] * sa, z1 = v[0] * sa + v[2] * ca;
       rotData[col * 3] = x1;
@@ -531,11 +633,15 @@
     gl.uniform1f(loc.uRectN, rects.length);
     gl.uniform1f(loc.uShimmer, still ? 0 : 1);
     gl.uniform1f(loc.uIntro, intro);
+    gl.uniform1f(loc.uDist, (a.dist || 3.2) + ((b.dist || 3.2) - (a.dist || 3.2)) * g);
     gl.uniform1f(loc.uPulse, still ? 0 : pulse);
     gl.uniformMatrix3fv(loc.uRot, false, rotData);
     gl.uniform2f(loc.uCenter, cx, cy);
     gl.uniform2f(loc.uRes, width, height);
     gl.uniform4fv(loc.uRects, rectData);
+    gl.uniform1f(loc.uGlow, 1); // soft bloom underneath
+    gl.drawArrays(gl.POINTS, 0, N);
+    gl.uniform1f(loc.uGlow, 0); // crisp points on top
     gl.drawArrays(gl.POINTS, 0, N);
   }
 

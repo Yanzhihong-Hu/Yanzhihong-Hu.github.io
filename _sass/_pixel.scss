@@ -1,3 +1,38 @@
+/* Liquid Glass: a frosted, translucent surface with a bright top rim and a faint inner glow in
+   the section colour, after Apple's Liquid Glass controls. A pointer-following highlight is
+   added by site.js through --mx / --my. On dark grounds a 1px white ring replaces layered
+   shadows (they would not read). */
+@mixin liquid-glass {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.13), rgba(255, 255, 255, 0.03) 55%, rgba(255, 255, 255, 0.06)),
+    color-mix(in srgb, var(--color-panel) 52%, transparent);
+  -webkit-backdrop-filter: blur(22px) saturate(175%);
+  backdrop-filter: blur(22px) saturate(175%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.36),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.06),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.09),
+    inset 0 -14px 26px -18px color-mix(in srgb, var(--color-accent) 65%, transparent),
+    0 14px 34px -16px rgba(0, 0, 0, 0.75);
+}
+/* Specular highlight that follows the pointer across a glass surface. */
+@mixin glass-sheen($size: 140px, $strength: 0.22) {
+  position: relative;
+  isolation: isolate;
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background: radial-gradient($size circle at var(--mx, 50%) var(--my, -30%), rgba(255, 255, 255, $strength), transparent 65%);
+    opacity: 0.5;
+    pointer-events: none;
+    transition: opacity 200ms ease-out;
+  }
+  &:hover::before { opacity: 1; }
+}
+
 /* RPG-inspired campus: pixel headings, frames and controls; readable native body text. */
 @font-face {
   font-family: "Pixelify Sans";
@@ -7,7 +42,7 @@
   font-display: swap;
 }
 
-html { color-scheme: dark; }
+html { color-scheme: dark; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
 
 /* Background glow; reading surfaces stay opaque. */
 body { position: relative; isolation: isolate; }
@@ -34,8 +69,8 @@ h1, h2, h3 { letter-spacing: -0.01em; }
 .music-ledger__listen, .publication-entry__links a, .home-life-preview__caption > span:first-child,
 .text-link, .nav-toggle__label, .site-footer__links a {
   font-family: var(--font-pixel);
-  font-weight: 400;
-  letter-spacing: 0.04em;
+  font-weight: 500;
+  letter-spacing: 0.005em;
 }
 .eyebrow, .status-label, .content-grid__label p, .record-list__period, .teaching-list__term,
 .teaching-catalogue__term, .contact-ledger dt, .text-link, .home-life-preview__caption > span:first-child {
@@ -43,9 +78,20 @@ h1, h2, h3 { letter-spacing: -0.01em; }
 }
 
 /* ---------- Header and navigation ---------- */
+/* Header: a floating Liquid Glass capsule. */
 .site-header {
-  background: var(--color-paper);
-  border-bottom: var(--px-sm) solid var(--color-line);
+  min-height: 0;
+  padding: 10px var(--gutter) 0;
+  background: transparent;
+  border-bottom: 0;
+}
+.site-header__inner.container-wide {
+  @include liquid-glass;
+  position: relative; /* the mobile menu panel hangs from the capsule */
+  max-width: 1240px;
+  min-height: 56px;
+  padding-inline: 12px 8px;
+  border-radius: 999px;
 }
 /* Brand: a small round photo; a thin ring in the section colour ties it to the page. */
 .site-brand__avatar {
@@ -58,43 +104,50 @@ h1, h2, h3 { letter-spacing: -0.01em; }
   box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--color-accent) 70%, transparent), 0 0 14px color-mix(in srgb, var(--color-accent) 35%, transparent);
 }
 .site-brand__name { font: 600 1rem/1.2 var(--font-display); letter-spacing: -0.01em; }
-.site-nav ul { gap: clamp(1.4rem, 2.4vw, 2.4rem); }
-.site-nav a { font: 500 0.875rem/1.2 var(--font-body); letter-spacing: 0; text-transform: none; color: var(--color-ink-soft); }
-.site-nav a:hover { color: var(--color-ink); }
+.site-nav ul { gap: 2px; }
+.site-nav a { display: inline-flex; align-items: center; min-height: 40px; padding: 0 0.95rem; border-radius: 999px; font: 500 0.875rem/1.2 var(--font-body); letter-spacing: 0; text-transform: none; color: var(--color-ink-soft); transition: background-color 100ms ease-out, color 100ms ease-out; }
+.site-nav a:hover { color: var(--color-ink); background: rgba(255, 255, 255, 0.08); }
 .site-nav a::after { display: none; }
-.site-nav a.is-active { color: var(--color-accent-dark); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 7px; }
+.site-nav a.is-active { color: #050508; background: linear-gradient(180deg, #ffffff, #e6e6ec); box-shadow: inset 0 1px 0 #fff, 0 6px 18px -8px color-mix(in srgb, var(--color-accent) 70%, transparent); text-decoration: none; }
 .nav-toggle { cursor: pointer; min-width: 80px; min-height: 44px; }
 .nav-toggle__label { font-size: 1rem; }
 .nav-toggle__lines span { height: 2px; }
 
 /* ---------- Buttons and links ---------- */
-/* Pill buttons: white primary, hairline secondary. */
+/* Buttons: large Liquid Glass capsules. The primary one is solid white, like an active iOS control. */
 .button {
-  min-height: 44px;
-  padding: 0.7rem 1.35rem;
+  @include liquid-glass;
+  @include glass-sheen;
+  min-height: 52px;
+  padding: 0.9rem 1.7rem 0.9rem 1.8rem;
   border: 0;
   border-radius: 999px;
-  background: transparent;
-  box-shadow: inset 0 0 0 1px var(--color-line-strong);
   color: var(--color-ink);
-  font: 500 1rem/1.2 var(--font-body);
+  font: 500 1.0625rem/1.2 var(--font-body);
   gap: 0.6rem;
-  letter-spacing: 0;
+  letter-spacing: -0.01em;
   text-transform: none;
-  transition: background-color var(--duration-fast), box-shadow var(--duration-fast), color var(--duration-fast);
+  transition: transform 150ms ease-out, box-shadow 150ms ease-out, background-color 150ms ease-out;
 }
-.button--primary { background: #f5f5f7; box-shadow: none; color: #0b0b0f; }
-.button:hover { background: color-mix(in srgb, var(--color-ink) 10%, transparent); color: var(--color-ink); }
-.button--primary:hover { background: #fff; color: #000; }
-.button:active { transform: scale(0.98); }
+.button:hover { color: var(--color-ink); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), inset 0 0 0 1px rgba(255, 255, 255, 0.16), inset 0 -14px 26px -16px color-mix(in srgb, var(--color-accent) 80%, transparent), 0 16px 36px -16px rgba(0, 0, 0, 0.8); }
+.button:active { transform: scale(0.96); }
+.button--primary {
+  background: linear-gradient(180deg, #ffffff, #e6e6ec);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  color: #050508;
+  box-shadow: inset 0 1px 0 #fff, inset 0 -3px 8px rgba(0, 0, 0, 0.12), 0 0 0 1px rgba(255, 255, 255, 0.55), 0 12px 32px -12px color-mix(in srgb, var(--color-accent) 70%, transparent);
+}
+.button--primary::before { background: radial-gradient(120px circle at var(--mx, 50%) var(--my, -30%), color-mix(in srgb, var(--color-accent) 28%, transparent), transparent 70%); }
+.button--primary:hover { color: #000; box-shadow: inset 0 1px 0 #fff, inset 0 -3px 8px rgba(0, 0, 0, 0.1), 0 0 0 1px #fff, 0 14px 40px -12px color-mix(in srgb, var(--color-accent) 85%, transparent); }
 .button--quiet { --color-frame: var(--color-line-strong); }
-.text-link { letter-spacing: 0.04em; }
+.text-link { letter-spacing: 0; }
 .text-link::after { height: 2px; }
 a:focus-visible, button:focus-visible, [tabindex]:focus-visible { outline: 3px solid var(--lego-blue); outline-offset: 5px; }
 .skip-link { background: var(--lego-yellow); color: var(--color-ink); font-family: var(--font-pixel); }
 
 /* ---------- Shared pixel pieces ---------- */
-.eyebrow { color: var(--color-accent-dark); letter-spacing: 0.06em; }
+.eyebrow { color: var(--color-accent-dark); letter-spacing: 0.02em; }
 .pixel-dot { display: inline-block; width: 8px; height: 8px; background: var(--color-green); margin-right: 0.75rem; box-shadow: 2px 2px 0 var(--color-light); }
 .pixel-period { color: var(--color-green); }
 
@@ -116,7 +169,7 @@ a:focus-visible, button:focus-visible, [tabindex]:focus-visible { outline: 3px s
   box-shadow: var(--shadow-frame-sm);
   color: var(--color-ink);
   font: 1rem/1.3 var(--font-pixel);
-  letter-spacing: 0.04em;
+  letter-spacing: 0.01em;
 }
 /* Static "continue" arrow from RPG dialogue windows. */
 .dialogue-box__cue {
@@ -213,7 +266,7 @@ a:focus-visible, button:focus-visible, [tabindex]:focus-visible { outline: 3px s
   text-align: center;
 }
 .work-list h3 { font-size: clamp(1.25rem, 2vw, 1.75rem); line-height: 1.3; }
-.work-list__meta { font-family: var(--font-pixel); color: var(--color-green); letter-spacing: 0.03em; }
+.work-list__meta { font-family: var(--font-pixel); color: var(--color-green); letter-spacing: 0; }
 .work-list__item div > p:last-child, .project-catalogue__item div > p:last-child { font-size: var(--text-body); color: var(--color-ink-soft); }
 .teaching-list__term { color: var(--color-accent-dark); }
 .teaching-list article > p:last-child { text-transform: none; letter-spacing: 0; font-size: var(--text-small); }
@@ -236,14 +289,14 @@ a:focus-visible, button:focus-visible, [tabindex]:focus-visible { outline: 3px s
 .home-contact h2 { font-size: clamp(1.8rem, 3vw, 3rem); line-height: 1.25; }
 .home-contact, .home-contact h2, .home-contact__links a { color: var(--color-ink); }
 .home-contact__links a { font-size: var(--text-body); }
-.home-contact__links a:first-child { font: 1.125rem/1.4 var(--font-pixel); letter-spacing: 0.02em; text-decoration-thickness: 2px; }
+.home-contact__links a:first-child { font: 1.125rem/1.4 var(--font-pixel); letter-spacing: 0; text-decoration-thickness: 2px; }
 
 /* ---------- Interior pages ---------- */
 .page-intro { border-bottom: 0; padding-top: var(--space-7); padding-bottom: 0; }
 .page-intro::after { content: ""; display: block; height: 6px; margin-top: var(--space-6); background: var(--pixel-rule); }
 .page-intro .eyebrow { display: inline-flex; align-items: center; gap: 0.6rem; padding: 0.3rem 0.8rem; margin: var(--px-sm) var(--px-sm) var(--space-5); background: var(--color-panel); box-shadow: var(--shadow-frame-sm); }
 .page-intro .eyebrow::before { content: ""; width: 8px; height: 8px; background: var(--color-green); }
-.page-intro h1 { font-family: var(--font-pixel); font-size: clamp(2.75rem, 6vw, 5.25rem); line-height: 1.05; letter-spacing: -0.02em; overflow-wrap: anywhere; }
+.page-intro h1 { font-family: var(--font-pixel); font-size: clamp(2.75rem, 6vw, 5.25rem); line-height: 1.06; letter-spacing: -0.015em; overflow-wrap: anywhere; }
 .page-intro__lede { margin-top: var(--space-5); max-width: 42rem; }
 .page-content { padding-top: var(--space-6); }
 .content-grid { border-top: 0; padding-top: var(--space-5); row-gap: var(--space-5); }
@@ -270,11 +323,11 @@ a:focus-visible, button:focus-visible, [tabindex]:focus-visible { outline: 3px s
 
 .compact-work-list h3 { font-size: var(--text-body); }
 .compact-work-list p, .project-catalogue__context { font-size: var(--text-body); }
-.project-catalogue__context { font-family: var(--font-pixel); color: var(--color-green); letter-spacing: 0.03em; }
+.project-catalogue__context { font-family: var(--font-pixel); color: var(--color-green); letter-spacing: 0; }
 .project-catalogue h3 { font-size: clamp(1.5rem, 2.8vw, 2.4rem); line-height: 1.25; }
 .teaching-catalogue h2 { font-size: clamp(1.4rem, 2.6vw, 2.2rem); line-height: 1.3; }
 .topic-list h3 { font-size: clamp(1.4rem, 2.4vw, 2rem); }
-.topic-list p { font-family: var(--font-pixel); color: var(--color-green); letter-spacing: 0.04em; }
+.topic-list p { font-family: var(--font-pixel); color: var(--color-green); letter-spacing: 0; }
 
 .cv-panel { border-bottom: 0; padding: clamp(1.75rem, 3vw, 2.75rem); background: var(--color-panel); border: var(--px) solid var(--color-light); box-shadow: var(--shadow-frame); margin: var(--px) var(--px) var(--space-7); }
 .cv-panel h2 { font-size: clamp(2.2rem, 4.5vw, 4rem); }
@@ -317,10 +370,23 @@ a:focus-visible, button:focus-visible, [tabindex]:focus-visible { outline: 3px s
   .no-js .site-nav ul { padding: 1rem 0 0 1rem; display: flex; flex-wrap: wrap; gap: 0.5rem 1.75rem; }
   .no-js .site-nav li { border: 0; }
   .no-js .site-nav a { font-size: 1rem; padding: 0.4rem 0; }
-  .site-nav { background: var(--color-panel); border-bottom: var(--px) solid var(--color-line-strong); }
-  .site-nav ul { padding-left: calc(var(--gutter) + 1rem); }
-  .site-nav li { border-bottom: 0; background: var(--pixel-dash) left bottom / 100% 2px no-repeat; }
-  .site-nav a { font-family: var(--font-pixel); }
+  /* Menu panel: the same glass, but much denser so text behind it never competes. */
+  .site-nav {
+    @include liquid-glass;
+    top: calc(100% + 8px);
+    left: 0;
+    width: 100%;
+    border: 0;
+    border-radius: 28px;
+    background:
+      linear-gradient(180deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.03)),
+      color-mix(in srgb, var(--color-paper) 88%, transparent);
+    -webkit-backdrop-filter: blur(30px) saturate(160%);
+    backdrop-filter: blur(30px) saturate(160%);
+  }
+  .site-nav ul { padding: 10px; }
+  .site-nav li { border-bottom: 0; background: none; }
+  .site-nav a { display: flex; min-height: 52px; padding: 0 1.1rem; font: 600 1.25rem/1.2 var(--font-display); letter-spacing: -0.01em; }
   .teaching-list article { grid-template-columns: 1fr; gap: 0.5rem; }
   .music-ledger li { grid-template-columns: 2.5rem minmax(0, 1fr) auto; }
   .music-ledger__note { grid-column: 2 / -1; }
@@ -336,7 +402,6 @@ a:focus-visible, button:focus-visible, [tabindex]:focus-visible { outline: 3px s
   .record-list__item { grid-template-columns: 1fr; gap: 0.35rem; }
   .research-status__grid { grid-template-columns: 1fr; }
   .home-contact { padding-block: 2.5rem; }
-  .site-nav a { font-size: 1.4rem; }
   .page-intro { padding-top: var(--space-6); }
   .page-intro::after { margin-top: var(--space-5); }
   .page-intro h1 { font-size: clamp(2.4rem, 11.5vw, 3.75rem); }
@@ -352,7 +417,7 @@ a:focus-visible, button:focus-visible, [tabindex]:focus-visible { outline: 3px s
 }
 @media print {
   :root { --color-paper: #fff; --color-paper-deep: #fff; --color-ink: #000; --color-ink-soft: #222; --color-muted: #444; --color-accent-dark: #222; --color-line: #ccc; --color-stone: #ddd; --color-panel: #fff; --color-panel-raised: #fff; --color-frame: #ccc; --color-green: #333; }
-  html { color-scheme: dark; }
+  html { color-scheme: dark; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
   body::before, .dialogue-box__cue { display: none; }
   *, *::before, *::after { box-shadow: none !important; }
   .section-label, .content-grid__label { position: static; }

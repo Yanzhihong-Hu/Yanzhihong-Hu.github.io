@@ -90,7 +90,7 @@
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --duration-fast: 180ms;
   --duration: 420ms;
-  --header-height: 4rem;
+  --header-height: 4.5rem; /* 10px gap + 56px glass capsule */
 }
 
 /* Frames resolve per element so a component can recolour them via --color-frame. */

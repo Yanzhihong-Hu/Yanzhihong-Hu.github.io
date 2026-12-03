@@ -67,6 +67,16 @@
     themedSections.forEach(function (section) { themeObserver.observe(section); });
   }
 
+  /* Liquid Glass sheen: the highlight on glass buttons follows the pointer (CSS reads --mx / --my). */
+  document.addEventListener('pointermove', function (event) {
+    if (event.pointerType !== 'mouse') return;
+    var glass = event.target.closest && event.target.closest('.button');
+    if (!glass) return;
+    var box = glass.getBoundingClientRect();
+    glass.style.setProperty('--mx', ((event.clientX - box.left) / box.width * 100).toFixed(1) + '%');
+    glass.style.setProperty('--my', ((event.clientY - box.top) / box.height * 100).toFixed(1) + '%');
+  }, { passive: true });
+
   var galleryDialog = document.querySelector('[data-gallery-dialog]');
   var galleryOpeners = document.querySelectorAll('[data-gallery-open]');
   var galleryClose = galleryDialog && galleryDialog.querySelector('[data-gallery-close]');
